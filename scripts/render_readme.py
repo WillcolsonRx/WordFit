@@ -164,9 +164,9 @@ def encode(make,stem,n=42):
     for i,v in enumerate([0,n//3,2*n//3,n-1]):thumb.paste(frames[v],(0,i*frames[0].height))
     palette=thumb.quantize(colors=96,method=Image.Quantize.MEDIANCUT)
     frames=[x.quantize(palette=palette,dither=Image.Dither.NONE) for x in frames]
-    durations=[95]*n;durations[0]=450;durations[-1]=1300
+    durations=[35]*n;durations[0]=100;durations[-1]=500
     frames[0].save(OUT/f'{stem}.gif',save_all=True,append_images=frames[1:],duration=durations,optimize=True,disposal=1)
     for ext in ('gif','png'):print(stem,ext,(OUT/f'{stem}.{ext}').stat().st_size)
 if __name__=='__main__':
-    encode(hero,'wordfit-motion',44)
-    encode(compare,'form-reflow',32)
+    encode(hero,'wordfit-motion',34)
+    encode(compare,'form-reflow',25)

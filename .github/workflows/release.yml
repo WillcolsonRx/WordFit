@@ -2,7 +2,7 @@ name: Publish release
 on:
   push:
     branches: [main]
-    paths: [VERSION, 'downloads/**', '.github/workflows/release.yml']
+    paths: [VERSION, 'scripts/build_native.py', '.github/workflows/release.yml']
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -13,6 +13,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,18 +22,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
       - run: npm test
+      - run: go test ./...
       - run: python scripts/build.py
       - run: python tests/test_packages.py
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
-      - name: Verify committed release payload
-        run: |
-          cd downloads
-          sha256sum -c SHA256SUMS.txt
-          cmp WordFit_Offline.html ../WordFit_Offline.html
-      - name: Create immutable versioned release
+      - name: Compile all six native desktop binaries and two macOS bundles
+        run: python scripts/build_native.py
+      - run: python tests/test_native.py
+      - name: Run native Linux executable
+        run: ./build/release/WordFit-$(cat VERSION)-linux-x64 -self-test
+      - name: Create versioned release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -44,5 +50,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "$tag already exists; leaving it unchanged."
           else
-            gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "WordFit $version" --notes-file CHANGELOG.md
+            gh release create "$tag" build/release/* --target "$GITHUB_SHA" --title "WordFit $version — Native desktop download" --notes-file CHANGELOG.md
           fi

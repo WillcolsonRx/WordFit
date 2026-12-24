@@ -1,60 +1,57 @@
 <div align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/wordfit-motion.png">
-    <img src="assets/readme/wordfit-motion.gif" alt="WordFit — forms that adapt. A 3D stack of Word forms is scanned and the fixed-height rows expand." width="920">
+    <img src="assets/readme/wordfit-motion.gif" alt="WordFit — forms that adapt. A 3D scanner reveals expandable Word form rows." width="920">
   </picture>
 
-  **Make existing Word forms expand as you type. No rebuilding. No uploads.**
+  **An ultra-lightweight, offline DOCX form optimizer. Fix cramped rows, stabilize columns, and make blanks fillable in Word — without reformatting by hand.**
 
   [![CI](https://github.com/WillcolsonRx/WordFit/actions/workflows/ci.yml/badge.svg)](https://github.com/WillcolsonRx/WordFit/actions/workflows/ci.yml)
   [![Release](https://img.shields.io/github/v/release/WillcolsonRx/WordFit?style=flat&color=43a9a0)](https://github.com/WillcolsonRx/WordFit/releases/latest)
   [![License](https://img.shields.io/badge/license-MIT-43a9a0)](LICENSE)
 
-  **[Download](https://github.com/WillcolsonRx/WordFit/releases/latest)** · [Read the guide](docs/GUIDE.md) · [Contribute](CONTRIBUTING.md)
+  **[⬇ Download latest release](https://github.com/WillcolsonRx/WordFit/releases/latest)** · [Try standalone HTML](https://github.com/WillcolsonRx/WordFit/releases/latest/download/WordFit_Offline.html) · [Package](https://github.com/WillcolsonRx?tab=packages)
 </div>
+
+## Download & run
+
+| Operating system | Direct downloads (v1.1.0) |
+| :--- | :--- |
+| **Windows** | [x64 .exe](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-windows-x64.exe) · [ARM64 .exe](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-windows-arm64.exe) |
+| **macOS** | [Apple Silicon app](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-macos-arm64.zip) · [Intel app](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-macos-x64.zip) |
+| **Linux** | [x64 executable](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-linux-x64) · [ARM64 executable](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-linux-arm64) · [DEB](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/wordfit_1.1.0_all.deb) |
+| **Any modern browser** | [40.2 KiB offline HTML](https://github.com/WillcolsonRx/WordFit/releases/latest/download/WordFit_Offline.html) · [Portable ZIP](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-portable.zip) |
+| **Android / iOS / iPadOS / ChromeOS** | [Installable web/PWA bundle](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-web-pwa.zip) |
+
+**Three steps:** Launch WordFit → choose a DOCX → download and fill the result in Microsoft Word. Try the built-in sample first.
+
+Native desktop executables embed the HTML and open your default browser. No bundled browser, Python, Node.js, or Go installation needed. Windows/macOS downloads are not publisher-signed or notarized; use the HTML fallback if your OS blocks them. Linux binaries may require `chmod +x`. Mobile uses a web app, not an APK/IPA. [Installation guide](docs/GUIDE.md#installation) · [Checksums](https://github.com/WillcolsonRx/WordFit/releases/latest/download/SHA256SUMS.txt)
 
 ## What changes
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/form-reflow.png">
-  <img src="assets/readme/form-reflow.gif" alt="Illustration: a fixed-height address cell on the left cannot show extra lines; the right-hand row expands to display the same address without moving column boundaries." width="920">
+  <img src="assets/readme/form-reflow.gif" alt="Before: fixed-height address cell clips additional lines. After: more lines fit as the row grows, while column widths stay fixed." width="920">
 </picture>
 
-- **Expandable rows** and wrapped text instead of fixed-height clipping.
-- **Stable columns** and oversized tables fitted to available page width.
-- **Native Word fields** created from common blanks and placeholders.
-- **Batch conversion** with per-file modification counts and elapsed time.
+- Expand rows and wrap text; keep table columns stable and fit oversized tables.
+- Convert common blanks into native, multiline Word fields.
+- Process multiple documents locally and see conversion changes and timings.
 
-The 40.2 KiB engine works entirely in the browser with zero runtime dependencies. It rewrites selected DOCX XML parts, keeps other package entries, and never overwrites the input. The animations are illustrative, not live Word previews or speed benchmarks.
+**9.4 ms** was recorded for the small synthetic sample in the v1.0.0 CI browser test; complex files take longer. The standalone engine is 40.2 KiB, with zero runtime package dependencies. Illustrations are not live Word previews.
 
-## Get WordFit
+## Self-host / develop
 
-| Platform | Download |
-| :--- | :--- |
-| Any compatible browser — recommended | [Standalone HTML](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/WordFit_Offline.html) |
-| Windows | [Launcher ZIP](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/WordFit-1.0.0-windows.zip) |
-| macOS | [App ZIP](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/WordFit-1.0.0-macos.zip) |
-| Linux / Debian / Ubuntu | [TAR.GZ](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/WordFit-1.0.0-linux.tar.gz) · [DEB](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/wordfit_1.0.0_all.deb) |
-| Android / iOS / iPadOS / ChromeOS | [Self-hostable PWA](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/WordFit-1.0.0-web-pwa.zip) |
-| USB / portable | [Portable ZIP](https://github.com/WillcolsonRx/WordFit/releases/download/v1.0.0/WordFit-1.0.0-portable.zip) |
+For self-hosting, see [GitHub Packages](https://github.com/WillcolsonRx?tab=packages). The linked OCI container serves WordFit without storing documents. Public access is subject to the package's visibility settings.
 
-**Quick start:** Open the HTML in a modern browser → choose a DOCX → download the adjusted copy → fill it in Microsoft Word. Try the built-in sample without selecting a file.
-
-[All releases](https://github.com/WillcolsonRx/WordFit/releases) · [SHA-256 checksums](downloads/SHA256SUMS.txt) · [Platform instructions](docs/GUIDE.md#installation)
-
-## Know the limits
-
-Uses standard, unencrypted DOCX files up to 50 MiB. Save legacy DOC/RTF as DOCX first. Desktop packages are browser launchers; the mobile option is a PWA, not a native APK/IPA. Complex tables, floating objects, protected documents and exact pagination require review or may be unsupported. [Full compatibility and security notes](docs/GUIDE.md#compatibility).
-
-## Develop
-
-```sh
-git clone https://github.com/WillcolsonRx/WordFit.git
-cd WordFit
-python3 scripts/build.py
-npm test
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/willcolsonrx/wordfit:1.1.0
 ```
 
-[Developer guide](docs/GUIDE.md#development) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE) · [Attribution](NOTICE)
+Open `http://localhost:8080`. Or clone and build the portable app with `python3 scripts/build.py`; compile the native loader with `go build .`.
 
-<sub>Motion-free assets: [3D hero](assets/readme/wordfit-motion.png) · [Form comparison](assets/readme/form-reflow.png). Made for everyday forms, not a replacement for Word's layout engine.</sub>
+## Compatibility
+
+Standard, unencrypted DOCX up to 50 MiB. Save legacy DOC/RTF as DOCX first. Heuristic field detection, complex tables, floating objects and exact pagination require review; protected and unsupported Word formats are rejected. [Full guide](docs/GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+
+<sub>Static visuals: [3D hero](assets/readme/wordfit-motion.png) · [Form comparison](assets/readme/form-reflow.png). [Attribution](NOTICE).</sub>

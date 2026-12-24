@@ -1,15 +1,4 @@
 # Releasing WordFit
+Update VERSION, package.json, README download links and CHANGELOG. Run core and package tests, Go tests, and browser verification. Build portable assets with `python3 scripts/build.py`, then native binaries with `python3 scripts/build_native.py`, which updates the checksum manifest. Run `python3 tests/test_native.py`. The release workflow builds and attaches all matching assets; old release assets are left intact. GitHub Packages container publishing runs separately. An administrator must set desired package visibility through GitHub's package settings.
 
-Use semantic versioning. Update `VERSION`, `package.json`, README distribution links and visual size claims where needed, and CHANGELOG. Run all tests. Build with Python 3.11+ and copy `build/release/*` to `downloads/` (remove superseded files), then commit the source and matching packages together.
-
-The release workflow validates committed checksums and tests, then attempts to create a GitHub release for the version. It skips an existing release instead of replacing immutable published assets. GitHub Pages uses the static PWA artifact and requires repository Pages settings to use GitHub Actions. A repository owner can also run either workflow manually in Actions.
-
-For a manual release, create a tag matching VERSION and upload all files from `build/release/` using the GitHub Releases interface. Consumers can verify a file against SHA256SUMS.txt before opening it.
-
-Windows: `Get-FileHash <filename> -Algorithm SHA256`
-
-macOS: `shasum -a 256 <filename>`
-
-Linux: `sha256sum -c SHA256SUMS.txt`
-
-Archives use fixed timestamps and ordering. Exact compression bytes may vary with Python/zlib versions; the integrity manifest always describes the actual emitted files.
+For local PWA hosting, build/site is deployable through GitHub Pages (enable Pages via Actions in repo settings). For package verification, use `sha256sum -c SHA256SUMS.txt` (Linux), `shasum -a 256 filename` (macOS) or `Get-FileHash filename -Algorithm SHA256` (Windows). Archive compression bytes can vary by toolchain; the checksum manifest describes emitted assets.

@@ -6,3 +6,7 @@ playwright-report/
 __pycache__/
 *.pyc
 .DS_Store
+/wordfit-test
+/wordfit-test.exe
+/WordFit
+/WordFit.exe
