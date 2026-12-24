@@ -74,13 +74,13 @@ def main() -> None:
     (SITE/"LICENSE").write_bytes(LICENSE)
     (SITE/"NOTICE").write_bytes(NOTICE)
     manifest={"name":"WordFit – Word form optimizer","short_name":"WordFit","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#f5f7fa","theme_color":"#2659d9","icons":[{"src":f"icon-{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":"any"} for n in (192,512)]}
-    (SITE/"manifest.webmanifest").write_text(json.dumps(manifest,separators=(",",":"))+"\n")
+    (SITE/"manifest.webmanifest").write_text(json.dumps(manifest,separators=(",",":"))+"\n",newline="\n")
     markup=HTML.decode()
     markup=markup.replace("</head>",'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#2659d9">\n</head>',1)
     # Hosted download uses cached standalone HTML; original app retains its no-network behavior.
     markup=markup.replace('const originalHTML="<!doctype html>\\n"+document.documentElement.outerHTML;', 'const originalHTML="<!doctype html>\\n"+document.documentElement.outerHTML;\n$("offline").onclick=()=>{const a=document.createElement("a");a.href="./WordFit_Offline.html";a.download="WordFit_Offline.html";document.body.append(a);a.click();a.remove()};\nif("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("./sw.js").catch(()=>{});')
     assert "navigator.serviceWorker.register" in markup
-    (SITE/"index.html").write_text(markup)
+    (SITE/"index.html").write_text(markup,newline="\n",encoding="utf-8")
     digest=hashlib.sha256(HTML).hexdigest()[:12]
     (SITE/"sw.js").write_text(f'''// Cache only app assets. Documents stay in browser memory.
 const CACHE="wordfit-{VERSION}-{digest}";
@@ -98,8 +98,8 @@ self.addEventListener("fetch",e=>{{
   return fetch(e.request);
  }}));
 }});
-''')
+''',newline="\n",encoding="utf-8")
     zip_file(REL/f"{BASE}-web-pwa.zip",{f.name:(f.read_bytes(),0o644) for f in SITE.iterdir() if f.is_file()})
-    (REL/"SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in sorted(REL.iterdir()) if f.is_file()))
+    (REL/"SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in sorted(REL.iterdir()) if f.is_file()),newline="\n")
     for p in sorted(REL.iterdir()): print(f"{p.name:48} {p.stat().st_size:8,d} bytes")
 if __name__=="__main__": main()
