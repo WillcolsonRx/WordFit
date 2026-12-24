@@ -1,0 +1,48 @@
+name: Publish release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION, 'downloads/**', '.github/workflows/release.yml']
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wordfit-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm test
+      - run: python scripts/build.py
+      - run: python tests/test_packages.py
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Verify committed release payload
+        run: |
+          cd downloads
+          sha256sum -c SHA256SUMS.txt
+          cmp WordFit_Offline.html ../WordFit_Offline.html
+      - name: Create immutable versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(cat VERSION)"
+          tag="v$version"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "Tag does not match VERSION"; exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already exists; leaving it unchanged."
+          else
+            gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "WordFit $version" --notes-file CHANGELOG.md
+          fi

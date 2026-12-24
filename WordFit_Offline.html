@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WordFit — Auto-adjust Word documents</title>
+<meta name="description" content="Fast, private Word form layout optimizer.">
+<style>
+/* Design refinements using Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0:
+   https://heydamir.design/unslop */
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f5f7fa;--paper:#fff;--ink:#111827;--secondary:#4b5565;--muted:#677184;--line:#dfe4eb;--blue:#2659d9;--blue2:#1f4ec7;--green:#146c4e;--red:#9b382f;--ease:cubic-bezier(.22,1,.36,1);--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,a:focus-visible,.drop:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+button{transition:background-color 140ms var(--ease),color 140ms var(--ease),border-color 140ms var(--ease)}
+.shell{width:100%;max-width:1280px;margin-inline:auto;padding-inline:32px}
+header{height:64px;background:var(--paper);border-bottom:1px solid var(--line)}
+.head{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;gap:8px;align-items:center;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.logo{width:28px;height:28px;border-radius:4px;background:var(--blue);color:white;display:grid;place-items:center;font-weight:600;font-size:18px;letter-spacing:0}
+.private{display:flex;align-items:center;gap:8px;color:var(--secondary);font-size:14px;font-weight:500}
+.private svg,.format svg,.upload-icon svg{width:18px;height:18px;stroke-width:1.5;flex:none}
+main{flex:1;padding-top:32px;padding-bottom:40px}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}
+.intro h1{font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.025em;font-weight:500;margin:0 0 8px}
+.intro p{margin:0;color:var(--secondary);max-width:660px;font-size:16px;line-height:1.55}
+.linkbutton,.secondary,.download{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 16px;min-height:40px;color:var(--ink);font-weight:500;font-size:14px;white-space:nowrap}
+.linkbutton:hover,.secondary:hover,.download:hover{border-color:#a4afc1;background:#f8f9fb}
+.linkbutton:active,.secondary:active,.download:active,.primary:active{transform:translateY(1px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.work{padding:24px}
+.drop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:160px;text-align:left;border:1px dashed #aab5c6;border-radius:8px;position:relative;padding:24px;background:#fafbfc;transition:background-color 140ms var(--ease),border-color 140ms var(--ease);cursor:pointer}
+.drop.drag,.drop:hover{border-color:var(--blue);background:#f5f8ff}
+.drop-heading{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.upload-icon{width:32px;height:32px;display:grid;place-items:center;color:var(--secondary);border:1px solid var(--line);border-radius:4px;flex:none;background:white}
+.drop h2{font-size:20px;line-height:1.35;font-weight:500;margin:0 0 4px}
+.drop p{margin:0;color:var(--secondary);font-size:14px}
+.drop .format-note{font:12px/1.5 var(--mono);color:var(--muted);margin-top:12px;font-variant-numeric:tabular-nums}
+.primary{background:var(--blue);border:1px solid var(--blue);color:white;padding:12px 16px;min-height:44px;border-radius:8px;font-weight:500;font-size:15px;white-space:nowrap}
+.primary:hover{background:var(--blue2);border-color:var(--blue2)}
+.format{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.format svg{margin-top:1px}
+.options{padding:24px}
+.options h2,.result-title h2,.visual h2{font-size:17px;line-height:1.4;margin:0;font-weight:500}
+.options>p{font-size:14px;color:var(--secondary);margin:4px 0 8px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.option:last-of-type{border-bottom:none}
+.option input{appearance:none;width:36px;height:20px;flex:0 0 36px;margin:0;border-radius:12px;background:#cdd4df;position:relative;cursor:pointer;transition:background-color 140ms var(--ease)}
+.option input:checked{background:var(--blue)}
+.option input:before{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:white;top:4px;left:4px;transition:transform 140ms var(--ease)}
+.option input:checked:before{transform:translateX(16px)}
+.option span{display:block;font-size:14px;font-weight:500;line-height:1.45}
+.option small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.5}
+.option label{cursor:pointer}
+.options .secondary{width:100%;margin-top:12px}
+.result-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.empty{min-height:64px;padding:20px 0 4px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px}
+.sample{border:none;background:none;padding:0;color:var(--blue);font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.sample:hover{color:var(--blue2)}
+.result{border-bottom:1px solid var(--line);padding:16px 0;overflow:hidden}.result:last-child{border-bottom:0;padding-bottom:4px}
+.result-top{display:flex;align-items:center;gap:12px}
+.file-icon{width:36px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:#fafbfc;color:var(--secondary);font:11px/1 var(--mono);flex:none}
+.file-info{flex:1;min-width:0}
+.filename{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);margin-top:4px}
+.status{display:flex;gap:4px;align-items:center;color:var(--green);font-size:13px;font-weight:500}
+.status.error{color:var(--red)}.status.running{color:var(--secondary)}
+.download{border-color:#aebbd0;color:var(--blue)}
+.stats{display:flex;gap:8px 12px;align-items:baseline;flex-wrap:wrap;margin:12px 0 0 48px}
+.stat{color:var(--secondary);font-size:13px;line-height:1.4}
+.stat:not(.speed)::before{content:"·";color:#8b93a1;margin-right:8px}
+.stat.speed{font:500 16px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:var(--green);letter-spacing:-.01em}
+.warning{font-size:13px;color:#745016;background:#fcf8ee;border-left:2px solid #b68b44;border-radius:4px;padding:8px 12px;margin-top:12px}
+.warning.error{background:#fff4f2;color:#992e28;border-left-color:#b14e45}
+.details{font-size:13px;color:var(--muted);margin-top:8px}
+.clear{border:0;background:transparent;color:var(--secondary);padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.clear:hover{color:var(--blue)}
+.visual{padding:24px;margin-top:24px}
+.visual-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.visual-header>span{font:12px/1.5 var(--mono);color:var(--muted)}
+.comparison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.comparison>div{display:flex;flex-direction:column;min-width:0}
+.visual h3{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--secondary)}
+.visual h3 strong{font-weight:500;color:var(--ink)}
+.doc-tray{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;min-height:208px;background:#edf0f4;border:1px solid var(--line);border-radius:8px;padding:16px}
+.document{flex:1;color:#252b35;background:#fff;border:1px solid #d9dfe8;box-shadow:0 2px 4px #1018280a;padding:16px;width:100%;max-width:336px;min-width:0;font:12px/1.4 Georgia,"Times New Roman",serif;min-height:160px}
+.doc-title{font-size:14px;font-weight:600;text-align:center;margin:0 0 12px}
+.doc-sub{font-size:11px;color:#48505c;margin-bottom:8px;text-align:center}
+.doc-grid{width:100%;border-collapse:collapse;table-layout:fixed}
+.doc-grid th,.doc-grid td{border:1px solid #818b9b;padding:4px;text-align:left;vertical-align:top;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.doc-grid th{width:34%;background:#f6f7f9}
+.doc-grid .focus-before{background:#fff4f1;box-shadow:inset 0 -2px #bf6258}
+.doc-grid .focus-after{background:#edf4ff;box-shadow:inset 2px 0 var(--blue)}
+.doc-grid .focus-before div{height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--red)}
+.doc-grid .focus-after div{overflow-wrap:anywhere;color:#1d3b81}
+.doc-foot{margin:8px 0 0;color:#555d68;white-space:nowrap}
+.doc-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--secondary);margin-top:8px}
+.doc-caption .bad-text{color:var(--red)}.doc-caption .good-text{color:var(--green)}
+.notice{padding:16px 0 0;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:16px}
+.notice details summary{cursor:pointer;font-weight:500;color:var(--secondary)}
+.notice p{margin:8px 0 0;line-height:1.6}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:16px 0}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hidden{display:none!important}.sr-only{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr) 300px;gap:16px}.shell{padding-inline:24px}.drop{grid-template-columns:1fr;justify-items:start;gap:16px;min-height:0}.work,.options,.visual{padding:20px}.comparison{gap:12px}.doc-tray{padding:8px}.document{padding:12px}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column;gap:12px}.shell{padding-inline:16px}main{padding-top:24px}.drop{grid-template-columns:minmax(0,1fr) auto;justify-items:stretch}.visual{margin-top:16px}.doc-tray{padding:12px}.result-top{flex-wrap:wrap}.download{margin-left:auto}.stats{margin-left:0}}
+@media(max-width:500px){header{height:56px}.private{font-size:12px;gap:4px}.brand{font-size:18px}.drop{grid-template-columns:1fr;padding:20px}.primary{width:100%}.work,.options,.visual{padding:16px}.comparison{grid-template-columns:1fr;gap:20px}.visual-header{align-items:flex-start;flex-direction:column;gap:4px}.doc-tray{min-height:192px}.document{max-width:360px}.file-info{min-width:120px}.foot{align-items:flex-start;flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<header><div class="shell head"><div class="brand"><span class="logo">W</span> WordFit</div><div class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s7-3.5 7-11V5l-7-3-7 3v6c0 7.5 7 11 7 11Z"/><path d="m9 12 2 2 4-4"/></svg> Files stay on your device</div></div></header>
+<main class="shell">
+<div class="intro"><div><h1>Prepare Word forms for editing</h1><p>Convert fixed layouts into editable documents with expanding rows, fillable fields and stable columns.</p></div><button class="linkbutton" id="offline" title="Download this app as a standalone HTML file">Save offline app</button></div>
+<div class="grid">
+<div>
+<section class="panel work">
+<div id="drop" class="drop" tabindex="0" role="group" aria-label="Choose or drop Word documents">
+<div class="drop-heading"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div><div><h2>Drop Word documents here</h2><p>Files convert as soon as you select them.</p><p class="format-note">.docx · up to 50 MB per file · batch supported</p></div></div>
+<button class="primary" id="choose" type="button">Choose Word files</button>
+<input id="file" type="file" multiple accept=".docx,.doc,.rtf" class="sr-only" aria-label="Word files">
+</div>
+<div class="format"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></svg><div>For .doc or .rtf files, save a .docx copy in Word or LibreOffice first.</div></div>
+<div class="result-title"><h2>Converted documents</h2><button id="clear" class="clear hidden">Clear all</button></div>
+<div id="results" aria-live="polite"><div id="empty" class="empty">No files converted yet. <button class="sample" id="sample">Try a sample form</button></div></div>
+</section>
+<section class="panel visual" aria-label="Auto-adjust demonstration">
+<div class="visual-header"><h2>How rows adjust</h2><span>Illustrative form</span></div>
+<div class="comparison">
+<div>
+<h3><strong>Before</strong> · fixed row</h3>
+<div class="doc-tray"><div class="document">
+<p class="doc-title">Event registration form</p>
+<div class="doc-sub">Organiser details</div>
+<table class="doc-grid" aria-label="Example of a fixed-height form"><tr><th>Organisation</th><td class="focus-before"><div>Institute for Interdisciplinary Scientific Research and Innovation</div></td></tr><tr><th>Event title</th><td>Research symposium</td></tr><tr><th>Email</th><td>office@example.org</td></tr></table>
+<p class="doc-foot">Reference: 2026/04</p>
+</div></div>
+<div class="doc-caption"><span>Text clipped</span><span class="bad-text">Fixed height</span></div>
+</div>
+<div>
+<h3><strong>After</strong> · expanding row</h3>
+<div class="doc-tray"><div class="document">
+<p class="doc-title">Event registration form</p>
+<div class="doc-sub">Organiser details</div>
+<table class="doc-grid" aria-label="Example of a form with expanding rows"><tr><th>Organisation</th><td class="focus-after"><div>Institute for Interdisciplinary Scientific Research and Innovation</div></td></tr><tr><th>Event title</th><td>Research symposium</td></tr><tr><th>Email</th><td>office@example.org</td></tr></table>
+<p class="doc-foot">Reference: 2026/04</p>
+</div></div>
+<div class="doc-caption"><span>Text wraps naturally</span><span class="good-text">Auto height</span></div>
+</div>
+</div>
+</section>
+</div>
+<aside class="panel options"><h2>Conversion settings</h2><p>Apply these rules to each document.</p>
+<div class="option"><input type="checkbox" id="expand" checked><label for="expand"><span>Auto-expand rows &amp; text</span><small>Allow table rows and text to grow.</small></label></div>
+<div class="option"><input type="checkbox" id="stable" checked><label for="stable"><span>Stable table columns</span><small>Keep column proportions as text grows.</small></label></div>
+<div class="option"><input type="checkbox" id="fit" checked><label for="fit"><span>Fit oversized tables to page</span><small>Resize tables to the page margins.</small></label></div>
+<div class="option"><input type="checkbox" id="fields" checked><label for="fields"><span>Make blanks fillable</span><small>Detect blank cells and text placeholders.</small></label></div>
+<div class="option"><input type="checkbox" id="float"><label for="float"><span>Reflow floating images &amp; tables</span><small>May change the position of floating objects.</small></label></div>
+<button class="secondary" id="again" disabled>Convert again</button>
+<div class="notice"><details><summary>What is preserved?</summary><p>Native text, images, headers, styles and existing controls remain in the file. Original files are never overwritten. Complex positioned text boxes, signatures, protected forms and embedded objects require manual review. Page count can change as text grows.</p></details></div>
+</aside>
+</div>
+</main>
+<footer><div class="shell foot"><span>WordFit · Local document conversion</span><span>Offline mode requires no account or internet connection.</span></div></footer>
+<script>
+"use strict";
+const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",WP="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing", A="http://schemas.openxmlformats.org/drawingml/2006/main",NS="http://schemas.openxmlformats.org/package/2006/relationships";
+const te=new TextEncoder(),td=new TextDecoder(),lim=50*1024*1024,wordMime="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const $=id=>document.getElementById(id), list=(n,name,ns=W)=>Array.from(n.getElementsByTagNameNS(ns,name)),children=(n,name,ns=W)=>Array.from(n.children||[]).filter(e=>e.localName===name&&e.namespaceURI===ns),child=(n,name,ns=W)=>children(n,name,ns)[0],attr=(n,k)=>n?.getAttributeNS(W,k),num=(n,k)=>Number(attr(n,k)||0);
+const set=(e,k,v)=>e.setAttributeNS(W,"w:"+k,String(v)), node=(d,name,attrs={})=>{const e=d.createElementNS(W,"w:"+name);for(const[k,v] of Object.entries(attrs))set(e,k,v);return e}, ancestor=(e,name)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.namespaceURI===W&&p.localName===name)return p;return null};
+const parse=s=>{if(/<!DOCTYPE/i.test(s))throw Error("Unsafe XML declaration in the document.");const d=new DOMParser().parseFromString(s,"application/xml");if(d.getElementsByTagName("parsererror").length)throw Error("A Word XML part could not be read.");return d},xml=d=>new XMLSerializer().serializeToString(d);
+function fmt(b){return b<1024?b+" B":b<1048576?(b/1024).toFixed(1)+" KB":(b/1048576).toFixed(1)+" MB"}
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+function crc(data){let c=0xffffffff;for(let i=0;i<data.length;i++)c=CRC[(c^data[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}
+const dv=b=>new DataView(b.buffer,b.byteOffset,b.byteLength), u16=(v,i)=>v.getUint16(i,true),u32=(v,i)=>v.getUint32(i,true),w16=(v,i,x)=>v.setUint16(i,x,true),w32=(v,i,x)=>v.setUint32(i,x,true);
+function zipRead(bytes){
+ const v=dv(bytes);let e=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(v,i)===0x06054b50&&i+22+u16(v,i+20)===bytes.length){e=i;break}if(e<0)throw Error("Not a valid .docx ZIP package.");
+ if(u16(v,e+4)||u16(v,e+6)||u16(v,e+10)===65535||u32(v,e+16)===0xffffffff)throw Error("Multi-part or ZIP64 documents are not supported.");
+ let p=u32(v,e+16),total=u16(v,e+10),arr=[],size=0;const names=new Set();
+ for(let i=0;i<total;i++){
+ if(p+46>bytes.length||u32(v,p)!==0x02014b50)throw Error("Invalid Word package directory.");
+ const flags=u16(v,p+8),method=u16(v,p+10),cs=u32(v,p+20),us=u32(v,p+24),nl=u16(v,p+28),xl=u16(v,p+30),cl=u16(v,p+32),off=u32(v,p+42);
+ if(flags&1)throw Error("Encrypted Word files must be unlocked first.");
+ if(cs===0xffffffff||us===0xffffffff||off===0xffffffff)throw Error("ZIP64 documents are not supported.");
+ const nameBytes=bytes.slice(p+46,p+46+nl),name=td.decode(nameBytes);
+ if(names.has(name))throw Error("Duplicate Word package entries.");names.add(name);
+ if(off+30>bytes.length||u32(v,off)!==0x04034b50)throw Error("Invalid Word package entry.");
+ const start=off+30+u16(v,off+26)+u16(v,off+28);if(start+cs>bytes.length)throw Error("Truncated Word package.");
+ size+=us;if(size>250*1024*1024)throw Error("Document expands past the 250 MB safety limit.");
+ arr.push({name,nameBytes,flags,method,crc:u32(v,p+16),size:us,compressed:bytes.subarray(start,start+cs),time:u16(v,p+12),date:u16(v,p+14),external:u32(v,p+38)});
+ p+=46+nl+xl+cl;
+ }return arr;
+}
+async function streamBytes(data,kind,limit=Infinity){const C=kind==="decompress"?DecompressionStream:CompressionStream;const stream=new Blob([data]).stream().pipeThrough(new C("deflate-raw")), reader=stream.getReader(), chunks=[];let n=0;try{while(true){const r=await reader.read();if(r.done)break;n+=r.value.byteLength;if(n>limit){await reader.cancel();throw Error("A compressed part exceeded its declared size.");}chunks.push(r.value)}}finally{reader.releaseLock()}const res=new Uint8Array(n);let p=0;for(const c of chunks){res.set(c,p);p+=c.length}return res}
+async function readEntry(e){if(!e)throw Error("Required Word package part missing.");if(e.size>32*1024*1024)throw Error("A Word XML part exceeds 32 MB.");if(e.method===0)return e.compressed;if(e.method!==8)throw Error("Unsupported Word compression method.");let data;try{data=await streamBytes(e.compressed,"decompress",e.size)}catch(err){throw Error("Cannot decompress Word data. Open in an up-to-date Chrome, Edge, Safari or Firefox browser. "+err.message)}if(data.length!==e.size)throw Error("Invalid uncompressed part size.");return data}
+function fresh(name,data){const a=typeof data==="string"?te.encode(data):data;return{name,nameBytes:te.encode(name),flags:0x800,method:0,crc:crc(a),size:a.length,compressed:a,time:0,date:0x21,external:0}}
+async function replaceEntry(e,s){const b=te.encode(s);let c=b,method=0;try{const x=await streamBytes(b,"compress");if(x.length<b.length){c=x;method=8}}catch{};Object.assign(e,{size:b.length,crc:crc(b),compressed:c,method})}
+function zipWrite(arr){const local=[],central=[];let offset=0,cenSize=0;for(const e of arr){const n=e.nameBytes,flags=e.flags&0x800,cs=e.compressed.length;
+ const l=new Uint8Array(30+n.length),v=dv(l);w32(v,0,0x04034b50);w16(v,4,20);w16(v,6,flags);w16(v,8,e.method);w16(v,10,e.time);w16(v,12,e.date);w32(v,14,e.crc);w32(v,18,cs);w32(v,22,e.size);w16(v,26,n.length);l.set(n,30);local.push(l,e.compressed);
+ const c=new Uint8Array(46+n.length),cv=dv(c);w32(cv,0,0x02014b50);w16(cv,4,20);w16(cv,6,20);w16(cv,8,flags);w16(cv,10,e.method);w16(cv,12,e.time);w16(cv,14,e.date);w32(cv,16,e.crc);w32(cv,20,cs);w32(cv,24,e.size);w16(cv,28,n.length);w32(cv,38,e.external||0);w32(cv,42,offset);c.set(n,46);central.push(c);offset+=l.length+cs;cenSize+=c.length;
+ }const end=new Uint8Array(22),v=dv(end);w32(v,0,0x06054b50);w16(v,8,arr.length);w16(v,10,arr.length);w32(v,12,cenSize);w32(v,16,offset);return new Blob([...local,...central,end],{type:wordMime})}
+function availableWidth(doc){
+ const sections=list(doc,"sectPr");let vals=sections.map(s=>{const size=child(s,"pgSz"),m=child(s,"pgMar");return (num(size,"w")||12240)-(num(m,"left")||1440)-(num(m,"right")||1440)-num(m,"gutter")}).filter(n=>n>1000);
+ return vals.length?Math.min(...vals):9360;
+}
+function localTableWidth(t,base){
+ const outer=ancestor(t,"tc");if(!outer)return base;const tcw=child(child(outer,"tcPr")||outer,"tcW");return attr(tcw,"type")==="dxa"&&num(tcw,"w")>300?Math.min(num(tcw,"w")-180,base):null;
+}
+function textOf(e){return list(e,"t").filter(t=>!ancestor(t,"txbxContent")).map(x=>x.textContent).join("")}
+let fieldCount=0;
+function makeSDT(d,label,runPr,stats){
+ const s=node(d,"sdt"),pr=node(d,"sdtPr");if(runPr){const copy=runPr.cloneNode(true);for(const tag of ["u","highlight","shd","rStyle","color"])for(const el of children(copy,tag))el.remove();if(copy.children.length)pr.append(copy)}
+ const tag="WordFit_"+(++fieldCount);pr.append(node(d,"alias",{val:label.slice(0,60)}),node(d,"tag",{val:tag}),node(d,"id",{val:1070000000+fieldCount}),node(d,"showingPlcHdr"),node(d,"text",{multiLine:"1"}));
+ const con=node(d,"sdtContent"),r=node(d,"r"),rp=node(d,"rPr");rp.append(node(d,"rStyle",{val:"PlaceholderText"}));if(runPr){for(const k of ["rFonts","sz","szCs"])if(child(runPr,k))rp.append(child(runPr,k).cloneNode(true))}
+ r.append(rp);const t=node(d,"t");t.textContent="[Fill]";r.append(t);con.append(r);s.append(pr,con);stats.fields++;return s;
+}
+const BLANK=/(?:_{3,}|\.{5,}|\u2026{2,}|\{\{[^{}\n]{1,60}\}\}|\[\s*(?:name|date|email|amount(?: in words)?|address|phone|mobile(?: number)?|designation|signature|title|number|year|enter[^\]\n]*|type[^\]\n]*|fill[^\]\n]*)\s*\])/gi;
+function copyRun(d,r,text){const x=node(d,"r"),p=child(r,"rPr");if(p)x.append(p.cloneNode(true));const t=node(d,"t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=text;x.append(t);return x}
+function editableRuns(d,stats){
+ for(const p of list(d,"p")){
+ if(ancestor(p,"sdt")||ancestor(p,"txbxContent")||ancestor(p,"del")||ancestor(p,"ins")||list(p,"fldChar").length||list(p,"instrText").length)continue;
+ if(/\b(?:signature|seal\s*\/\s*stamp|seal or stamp)\b/i.test(textOf(p)))continue;
+ const groups=[];let group=[];
+ for(const childNode of Array.from(p.children)){
+  if(childNode.localName==="r"&&childNode.namespaceURI===W&&children(childNode,"t").length&&Array.from(childNode.children).every(x=>["rPr","t"].includes(x.localName)))group.push(childNode);
+  else if(group.length){groups.push(group);group=[]}
+ }
+ if(group.length)groups.push(group);
+ for(const runs of groups){
+  let content="",spans=[];for(const r of runs){const value=children(r,"t").map(x=>x.textContent).join("");spans.push({r,start:content.length,end:content.length+value.length});content+=value}
+  const matches=Array.from(content.matchAll(BLANK));
+  if(!matches.length&&/^\s{3,}$/.test(content)&&runs.some(r=>{const u=child(child(r,"rPr")||r,"u");return u&&attr(u,"val")!=="none"}))matches.push(Object.assign([content],{index:0}));
+  if(!matches.length)continue;
+  let pos=0;const first=runs[0];function copyRange(start,end){for(const sp of spans){const a=Math.max(start,sp.start),b=Math.min(end,sp.end);if(b>a)p.insertBefore(copyRun(d,sp.r,content.slice(a,b)),first)}}
+  for(const m of matches){copyRange(pos,m.index);const sp=spans.find(s=>s.start<=m.index&&s.end>m.index)||spans[0];p.insertBefore(makeSDT(d,"Fillable field",child(sp.r,"rPr"),stats),first);pos=m.index+m[0].length}
+  copyRange(pos,content.length);for(const r of runs)r.remove();
+ }
+ // Underlined tab leaders are common in Word forms.
+ for(const r of children(p,"r")){
+  const rp=child(r,"rPr"),u=child(rp||r,"u"),ts=children(r,"tab");
+  if(ts.length&&u&&attr(u,"val")!=="none"&&Array.from(r.children).every(e=>["rPr","tab"].includes(e.localName)))r.replaceWith(makeSDT(d,"Fillable field",rp,stats));
+ }
+ }
+}
+function blankCells(d,stats){
+ for(const table of list(d,"tbl")){
+ if(ancestor(table,"txbxContent")||ancestor(table,"sdt"))continue;const rows=children(table,"tr");for(let ri=0;ri<rows.length;ri++){const row=rows[ri],cells=children(row,"tc"),trp=child(row,"trPr");if(child(trp||row,"tblHeader"))continue;
+ const previous=ri?children(rows[ri-1],"tc"):[];const grid=child(table,"tblGrid");const colWidths=grid?children(grid,"gridCol").map(x=>num(x,"w")):[];const labeled=cells.some(c=>textOf(c).trim()||list(c,"sdt").length);const previousLabels=previous.some(c=>textOf(c).trim());
+ if(cells.length<2||(!labeled&&!previousLabels))continue;
+ for(let i=0;i<cells.length;i++){const c=cells[i],cp=child(c,"tcPr"),cw=child(cp||c,"tcW");const cellWidth=attr(cw,"type")==="dxa"?num(cw,"w"):colWidths[i]||0;const prior=textOf(cells[i-1]||c).trim();if((cellWidth>0&&cellWidth<950)||/\b(?:signature|seal\s*\/\s*stamp|seal or stamp)\b/i.test(prior)||child(cp||c,"vMerge")||child(cp||c,"hMerge")||list(c,"tbl").length||list(c,"drawing").length||list(c,"pict").length||list(c,"sdt").length||textOf(c).trim()||list(c,"fldChar").length||ancestor(c,"sdt"))continue;
+ const ps=children(c,"p");if(ps.length!==1||i===0&&labeled&&!previousLabels)continue;
+ const p=ps[0];if(Array.from(p.children).some(el=>!["pPr","r"].includes(el.localName)))continue;
+ const significant=list(p,"r").some(r=>Array.from(r.children).some(el=>!["rPr","t","tab","br"].includes(el.localName)));if(significant)continue;
+ const label=prior||textOf(previous[i]||c).trim()||"Fillable cell";for(const r of children(p,"r"))r.remove();p.append(makeSDT(d,label,undefined,stats));
+ }
+ }
+ }
+}
+function adjust(d,opt,stats,base){let before=stats.rows+stats.constraints+stats.tables+stats.oversize+stats.fields+stats.floats;
+ if(opt.expand){
+ for(const h of list(d,"trHeight"))if(attr(h,"hRule")==="exact"){set(h,"hRule","atLeast");stats.rows++}
+ for(const n of [...list(d,"noWrap"),...list(d,"tcFitText")]){n.remove();stats.constraints++}
+ for(const s of list(d,"spacing"))if(attr(s,"lineRule")==="exact"){set(s,"lineRule","atLeast");stats.constraints++}
+ }
+ for(const t of list(d,"tbl")){
+ const pr=child(t,"tblPr"),grid=child(t,"tblGrid");if(!pr||!grid)continue;const cols=children(grid,"gridCol"),widths=cols.map(c=>num(c,"w")),sum=widths.reduce((a,b)=>a+b,0);
+ if(opt.stable&&cols.length&&widths.every(x=>x>0)){let l=child(pr,"tblLayout");if(!l){l=node(d,"tblLayout",{type:"fixed"});const anchor=Array.from(pr.children).find(c=>["tblCellMar","tblLook","tblCaption","tblDescription","tblPrChange"].includes(c.localName));pr.insertBefore(l,anchor||null);stats.tables++}else if(attr(l,"type")!=="fixed"){set(l,"type","fixed");stats.tables++}}
+ if(opt.fit&&sum>0){const max=localTableWidth(t,base);const tw=child(pr,"tblW");const desired=attr(tw,"type")==="dxa"?num(tw,"w"):sum;const indent=child(pr,"tblInd");const allowed=max===null?null:Math.max(500,max-(attr(indent,"type")==="dxa"?Math.max(0,num(indent,"w")):0));
+ if(allowed&&Math.max(sum,desired)>allowed+30){const factor=allowed/Math.max(sum,desired);for(const c of cols)set(c,"w",Math.max(1,Math.round(num(c,"w")*factor)));
+ for(const c of list(t,"tcW").filter(c=>ancestor(c,"tbl")===t))if(attr(c,"type")==="dxa"&&num(c,"w")>0)set(c,"w",Math.max(1,Math.round(num(c,"w")*factor)));
+ if(tw){set(tw,"w",Math.round(desired*factor));set(tw,"type","dxa")}stats.oversize++}}
+ if(opt.float){const p=child(pr,"tblpPr");if(p){p.remove();stats.floats++}}
+ }
+ if(opt.float){for(const an of list(d,"anchor",WP)){if(list(an,"txbxContent").length||!list(an,"graphic",A).length)continue;const g=list(an,"graphic",A)[0];const gd=list(g,"graphicData",A)[0];if(!gd||!gd.getAttribute("uri")?.endsWith("/picture"))continue;
+ const inline=d.createElementNS(WP,"wp:inline");for(const k of ["distT","distB","distL","distR"])inline.setAttribute(k,"0");for(const k of ["extent","effectExtent","docPr","cNvGraphicFramePr"]){const c=child(an,k,WP);if(c)inline.append(c.cloneNode(true))}inline.append(g.cloneNode(true));an.replaceWith(inline);stats.floats++}}
+ if(opt.fields){editableRuns(d,stats);blankCells(d,stats)}
+ stats.textboxes+=list(d,"txbxContent").length;stats.floating+=list(d,"anchor",WP).length+list(d,"tblpPr").length;
+ return (stats.rows+stats.constraints+stats.tables+stats.oversize+stats.fields+stats.floats)>before;
+}
+async function optimize(file,opt){
+ const started=performance.now();if(file.size>lim)throw Error("This file exceeds the 50 MB limit.");const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length<4)throw Error("This file is empty or invalid.");
+ if(bytes[0]!==80||bytes[1]!==75)throw Error("Legacy .doc or RTF detected. Open it in Word / LibreOffice, choose Save As → Word Document (.docx), then upload the saved file.");
+ const pack=zipRead(bytes),map=new Map(pack.map(e=>[e.name,e]));if(!map.has("word/document.xml")||!map.has("[Content_Types].xml"))throw Error("This package is not a Word .docx document.");
+ if(pack.some(e=>e.name.startsWith("_xmlsignatures/")||/vbaProject\.bin$/i.test(e.name)))throw Error("Signed or macro-enabled documents are not modified. Save an unsigned .docx copy in Word first.");
+ if(map.has("word/settings.xml")){const s=parse(td.decode(await readEntry(map.get("word/settings.xml"))));if(list(s,"documentProtection").some(p=>["1","true","on"].includes(attr(p,"enforcement"))))throw Error("This document has enforced editing protection. Unlock an authorized copy in Word first.")}
+ let stats={rows:0,constraints:0,tables:0,oversize:0,fields:0,floats:0,textboxes:0,floating:0};fieldCount=0;
+ const main=parse(td.decode(await readEntry(map.get("word/document.xml"))));if(main.documentElement.namespaceURI!==W)throw Error("Strict OOXML format detected. Save as standard Word Document (.docx) first.");
+ for(const id of list(main,"id")){const val=num(id,"val");if(val>=1070000000&&val<1100000000)fieldCount=Math.max(fieldCount,val-1070000000)}
+ const avail=availableWidth(main),parts=pack.filter(e=>/^word\/(document|header\d+|footer\d+)\.xml$/.test(e.name));const edits=[];
+ for(const entry of parts){const d=entry.name==="word/document.xml"?main:parse(td.decode(await readEntry(entry)));if(adjust(d,opt,stats,entry.name==="word/document.xml"?avail:avail))edits.push(replaceEntry(entry,xml(d)))}
+ if(stats.fields&&map.has("word/styles.xml")){const entry=map.get("word/styles.xml"),d=parse(td.decode(await readEntry(entry)));if(!list(d,"style").some(s=>attr(s,"styleId")==="PlaceholderText")){const style=node(d,"style",{type:"character",styleId:"PlaceholderText",customStyle:"1"});style.append(node(d,"name",{val:"Placeholder Text"}));const rp=node(d,"rPr");rp.append(node(d,"color",{val:"777777"}),node(d,"i"));style.append(rp);d.documentElement.append(style);edits.push(replaceEntry(entry,xml(d)))}}
+ await Promise.all(edits);const blob=edits.length?zipWrite(pack):new Blob([bytes],{type:wordMime});return{blob,stats,ms:performance.now()-started,changed:edits.length>0};
+}
+const configs=()=>Object.fromEntries(["expand","stable","fit","fields","float"].map(k=>[k,$(k).checked]));
+let loaded=[],working=false,urls=[];
+function clearResults(){for(const u of urls)URL.revokeObjectURL(u);urls=[];$("results").replaceChildren()}
+function item(file){const e=document.createElement("article");e.className="result";const top=document.createElement("div");top.className="result-top";const ico=document.createElement("div");ico.className="file-icon";ico.textContent=".docx";const info=document.createElement("div");info.className="file-info";const name=document.createElement("div");name.className="filename";name.textContent=file.name;name.title=file.name;const meta=document.createElement("div");meta.className="file-meta";meta.textContent=fmt(file.size)+" · Processing";info.append(name,meta);const status=document.createElement("div");status.className="status running";status.textContent="Converting…";top.append(ico,info,status);const details=document.createElement("div");e.append(top,details);$("results").append(e);return{e,top,meta,status,details}}
+function chip(text,speed=false){const el=document.createElement("span");el.className="stat"+(speed?" speed":"");el.textContent=text;return el}
+function message(parent,text,error=false){const e=document.createElement("div");e.className="warning"+(error?" error":"");e.textContent=text;parent.append(e)}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+async function run(files,replace=false){
+ if(working||!files.length)return;working=true;$("again").disabled=true;$("clear").disabled=true;$("choose").disabled=true;
+ const empty=$("empty");if(empty)empty.remove();if(replace)clearResults();else loaded.push(...files);$("clear").classList.remove("hidden");
+ const opt=configs();for(const file of files){const ui=item(file);await new Promise(r=>requestAnimationFrame(r));try{
+ const {blob,stats,ms,changed}=await optimize(file,opt);ui.status.remove();ui.meta.textContent=fmt(file.size)+" → "+fmt(blob.size)+(changed?" · Ready":" · Already compatible");
+ const btn=document.createElement("button");btn.className="download";btn.textContent="Download .docx";btn.onclick=()=>download(blob,file.name.replace(/\.[^.]+$/,"")+"_WordFit.docx");ui.top.append(btn);
+ const s=document.createElement("div");s.className="stats";s.append(chip(Math.max(0.1,ms).toFixed(1)+" ms",true));
+ if(stats.rows)s.append(chip(stats.rows+" expandable row"+(stats.rows!==1?"s":"")));if(stats.constraints)s.append(chip(stats.constraints+" text constraints"));if(stats.tables)s.append(chip(stats.tables+" stabilized table"+(stats.tables!==1?"s":"")));if(stats.oversize)s.append(chip(stats.oversize+" resized table"+(stats.oversize!==1?"s":"")));if(stats.fields)s.append(chip(stats.fields+" fillable field"+(stats.fields!==1?"s":"")));if(stats.floats)s.append(chip(stats.floats+" reflowed object"+(stats.floats!==1?"s":"")));if(!changed)s.append(chip("No adjustments needed"));ui.details.append(s);
+ if(stats.textboxes||stats.floating)message(ui.details,[stats.textboxes?stats.textboxes+" positioned text box(es) retained":"",stats.floating?stats.floating+" floating object(s) retained":""].filter(Boolean).join("; ")+". These require a manual layout review and can still affect pagination.");
+ if(stats.fields){const n=document.createElement("div");n.className="details";n.textContent="Click the new placeholders in Word to type. Review detected blanks before use.";ui.details.append(n)}
+ }catch(err){ui.status.textContent="Not converted";ui.status.className="status error";ui.meta.textContent=fmt(file.size);message(ui.details,err.message||"Conversion failed.",true)}
+ }
+ working=false;$("again").disabled=false;$("clear").disabled=false;$("choose").disabled=false;
+}
+$("file").onchange=e=>{const files=Array.from(e.target.files);e.target.value="";run(files)};$("choose").onclick=e=>{e.stopPropagation();$("file").click()};$("drop").onclick=e=>{if(e.target!==$("file")&&e.target!==$("choose"))$("file").click()};$("drop").onkeydown=e=>{if(e.target===$("drop")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();$("file").click()}};
+["dragover","dragenter"].forEach(k=>$("drop").addEventListener(k,e=>{e.preventDefault();$("drop").classList.add("drag")}));["dragleave","drop"].forEach(k=>$("drop").addEventListener(k,e=>{e.preventDefault();$("drop").classList.remove("drag")}));$("drop").addEventListener("drop",e=>run(Array.from(e.dataTransfer.files)));document.addEventListener("dragover",e=>e.preventDefault());document.addEventListener("drop",e=>e.preventDefault());
+$("again").onclick=()=>run([...loaded],true);$("clear").onclick=()=>{if(working)return;loaded=[];clearResults();$("clear").classList.add("hidden");$("again").disabled=true;const e=document.createElement("div");e.id="empty";e.className="empty";e.append("No files converted yet. ");const b=document.createElement("button");b.className="sample";b.textContent="Try a sample form";b.onclick=sample;e.append(b);$("results").append(e)};
+function sample(){
+ const content='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="'+W+'"><w:body><w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>Event registration form</w:t></w:r></w:p><w:p><w:r><w:t>Reference: ________</w:t></w:r></w:p><w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="6"/><w:left w:val="single" w:sz="6"/><w:bottom w:val="single" w:sz="6"/><w:right w:val="single" w:sz="6"/><w:insideH w:val="single" w:sz="6"/><w:insideV w:val="single" w:sz="6"/></w:tblBorders><w:tblLayout w:type="autofit"/></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="6600"/></w:tblGrid>'+["Organisation","Event title","Email address","Amount (Rs)"].map(v=>'<w:tr><w:trPr><w:trHeight w:val="360" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>'+v+'</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w="6600" w:type="dxa"/><w:noWrap/></w:tcPr><w:p/></w:tc></w:tr>').join("")+'</w:tbl><w:p><w:r><w:t>Signed by: ______</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:left="1440" w:right="1440" w:top="1080" w:bottom="1080"/></w:sectPr></w:body></w:document>';
+ const t='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+ const rel='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="'+NS+'"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+ const drel='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="'+NS+'"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+ const st='<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="'+W+'"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="24"/></w:rPr></w:style></w:styles>';
+ const b=zipWrite([fresh("[Content_Types].xml",t),fresh("_rels/.rels",rel),fresh("word/document.xml",content),fresh("word/_rels/document.xml.rels",drel),fresh("word/styles.xml",st)]);run([new File([b],"sample_form.docx",{type:wordMime})]);
+}
+$("sample").onclick=sample;
+$("offline").onclick=async()=>{let html=originalHTML;if(!html){html="<!doctype html>\n"+document.documentElement.outerHTML}download(new Blob([html],{type:"text/html"}),"WordFit_Offline.html")};
+const originalHTML="<!doctype html>\n"+document.documentElement.outerHTML;
+</script>
+</body></html>

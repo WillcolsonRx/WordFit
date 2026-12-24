@@ -1,0 +1,16 @@
+{
+  "name": "wordfit-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first Word form layout optimizer — no runtime dependencies.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/core.test.cjs",
+    "test:browser": "node --test tests/browser.test.cjs",
+    "build": "python scripts/build.py",
+    "serve": "python -m http.server 8080 --bind 127.0.0.1 --directory build/site"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  }
+}
