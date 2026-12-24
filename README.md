@@ -10,7 +10,7 @@
   [![Release](https://img.shields.io/github/v/release/WillcolsonRx/WordFit?style=flat&color=43a9a0)](https://github.com/WillcolsonRx/WordFit/releases/latest)
   [![License](https://img.shields.io/badge/license-MIT-43a9a0)](LICENSE)
 
-  **[⬇ Download latest release](https://github.com/WillcolsonRx/WordFit/releases/latest)** · [Try standalone HTML](https://github.com/WillcolsonRx/WordFit/releases/latest/download/WordFit_Offline.html) · [Package](https://github.com/WillcolsonRx?tab=packages)
+  **[Launch WordFit — no download](https://willcolsonrx.github.io/WordFit/)** · [Download latest release](https://github.com/WillcolsonRx/WordFit/releases/latest) · [Offline HTML](https://github.com/WillcolsonRx/WordFit/releases/latest/download/WordFit_Offline.html) · [Container package](https://github.com/WillcolsonRx/WordFit/pkgs/container/wordfit)
 </div>
 
 ## Download & run
@@ -21,7 +21,7 @@
 | **macOS** | [Apple Silicon app](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-macos-arm64.zip) · [Intel app](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-macos-x64.zip) |
 | **Linux** | [x64 executable](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-linux-x64) · [ARM64 executable](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-linux-arm64) · [DEB](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/wordfit_1.1.0_all.deb) |
 | **Any modern browser** | [40.2 KiB offline HTML](https://github.com/WillcolsonRx/WordFit/releases/latest/download/WordFit_Offline.html) · [Portable ZIP](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-portable.zip) |
-| **Android / iOS / iPadOS / ChromeOS** | [Installable web/PWA bundle](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-web-pwa.zip) |
+| **Android / iOS / iPadOS / ChromeOS** | [Open the web app](https://willcolsonrx.github.io/WordFit/) · [PWA bundle](https://github.com/WillcolsonRx/WordFit/releases/download/v1.1.0/WordFit-1.1.0-web-pwa.zip) |
 
 **Three steps:** Launch WordFit → choose a DOCX → download and fill the result in Microsoft Word. Try the built-in sample first.
 
@@ -42,7 +42,7 @@ Native desktop executables embed the HTML and open your default browser. No bund
 
 ## Self-host / develop
 
-For self-hosting, see [GitHub Packages](https://github.com/WillcolsonRx?tab=packages). The linked OCI container serves WordFit without storing documents. Public access is subject to the package's visibility settings.
+The [public OCI container](https://github.com/WillcolsonRx/WordFit/pkgs/container/wordfit) serves WordFit without storing documents. Includes Linux x64 and ARM64 images.
 
 ```bash
 docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/willcolsonrx/wordfit:1.1.0
